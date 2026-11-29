@@ -10,12 +10,7 @@ export function Paticka() {
         <section>
           <h2 className="mb-2 text-xs font-extrabold uppercase tracking-widest text-jedlo">{nastavenia.nazov}</h2>
           <p>{nastavenia.adresa}</p>
-          <p className="mt-2">
-            Objednávky:{' '}
-            <a className="font-bold text-white" href={tel(nastavenia.telefon_objednavky)}>
-              {nastavenia.telefon_objednavky}
-            </a>
-          </p>
+          <p className="mt-2">Objednávky na telefóne:</p>
           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
             {nastavenia.telefony.map((t) => (
               <a key={t} className="py-1 font-bold text-white" href={tel(t)}>
