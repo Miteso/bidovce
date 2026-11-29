@@ -1,4 +1,5 @@
-// Pripraví fotky jedál: fotky/<id>.(jpg|png|webp) → src/assets/jedla/<id>.webp (štvorec 480 px).
+// Pripraví fotky jedál: fotky/<id>.(jpg|png|webp) → src/assets/jedla/<id>.webp (štvorec 480 px, do zoznamu)
+// a src/assets/jedla-velke/<id>.webp (štvorec 800 px, zväčšená fotka po kliknutí v detaile jedla).
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, extname, basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,7 +11,9 @@ const vystup = resolve(tu, process.argv[3] ?? '../src/assets/jedla')
 const menu = JSON.parse(readFileSync(resolve(tu, '../src/data/menu.json'), 'utf8'))
 const idcka = new Set(menu.polozky.map((p) => p.id))
 
+const vystupVelke = resolve(vystup, '../jedla-velke')
 mkdirSync(vystup, { recursive: true })
+mkdirSync(vystupVelke, { recursive: true })
 let pocet = 0
 for (const subor of existsSync(vstup) ? readdirSync(vstup) : []) {
   const pripona = extname(subor).toLowerCase()
@@ -25,6 +28,11 @@ for (const subor of existsSync(vstup) ? readdirSync(vstup) : []) {
     .resize(480, 480, { fit: 'cover', position: 'centre' })
     .webp({ quality: 80 })
     .toFile(resolve(vystup, `${id}.webp`))
+  await sharp(resolve(vstup, subor))
+    .rotate()
+    .resize(800, 800, { fit: 'cover', position: 'centre', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toFile(resolve(vystupVelke, `${id}.webp`))
   console.log(`✓ ${id}`)
   pocet++
 }

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { cenaKs, eur } from '../lib/cena'
 import { menu, polozka as najdiPolozku } from '../lib/data'
 import { suroviny } from '../lib/text'
 import type { CastPizze, Polozka, Riadok } from '../lib/typy'
 import { useKosik } from '../store/kosik'
 import { odletDoKosika } from './Let'
-import { Obrazok } from './Obrazok'
+import { Obrazok, velkaFotka } from './Obrazok'
 import { Cip, Pocitadlo, Prepinac, Sekcia, poleTrieda } from './Prvky'
 
 type Navrh = Omit<Riadok, 'uid'>
@@ -35,9 +35,18 @@ export function Detail({ p, povodny, zdroj, onZavri }: { p: Polozka; povodny?: R
   const uprav = useKosik((s) => s.uprav)
   const foto = useRef<HTMLDivElement>(null)
   const zmen = (z: Partial<Navrh>) => setN((x) => ({ ...x, ...z }))
+  const velka = velkaFotka(p.id)
+  const [zvacsena, setZvacsena] = useState(false)
+  const zvacsenaRef = useRef(false)
+  zvacsenaRef.current = zvacsena
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onZavri()
+    // Escape najprv zavrie zväčšenú fotku, až potom celé okno jedla.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (zvacsenaRef.current) setZvacsena(false)
+      else onZavri()
+    }
     window.addEventListener('keydown', esc)
     const povodne = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -106,8 +115,30 @@ export function Detail({ p, povodny, zdroj, onZavri }: { p: Polozka; povodny?: R
 
         <div className="overflow-y-auto overscroll-contain px-4 pb-4 pt-3">
           <div className="flex items-center gap-4 pr-9">
-            <div ref={foto}>
-              <Obrazok p={p} velkost={92} />
+            <div ref={foto} className="shrink-0">
+              {velka ? (
+                <button
+                  type="button"
+                  onClick={() => setZvacsena(true)}
+                  aria-label={`Zväčšiť fotku – ${p.nazov}`}
+                  className="group relative block cursor-zoom-in rounded-full"
+                >
+                  <span className="block transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+                    <Obrazok p={p} velkost={92} />
+                  </span>
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-0.5 -right-0.5 grid h-8 w-8 place-items-center rounded-full border border-[#1f1f1f] bg-gradient-to-b from-[#f3dc8f] via-[#d4af37] to-[#b8862e] text-[#1a1a1a] shadow-[0_3px_8px_rgba(0,0,0,0.6)]"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                      <circle cx="10.5" cy="10.5" r="6.5" />
+                      <path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />
+                    </svg>
+                  </span>
+                </button>
+              ) : (
+                <Obrazok p={p} velkost={92} />
+              )}
             </div>
             <div className="min-w-0">
               <h2 className="text-lg font-extrabold uppercase leading-tight text-jedlo">{p.nazov}</h2>
@@ -311,6 +342,50 @@ export function Detail({ p, povodny, zdroj, onZavri }: { p: Polozka; povodny?: R
           </button>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {zvacsena && velka && (
+          <motion.div
+            key="zvacsena"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Fotka – ${p.nazov}`}
+            className="absolute inset-0 z-20 flex cursor-zoom-out flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setZvacsena(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setZvacsena(false)}
+              aria-label="Zavrieť fotku"
+              className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl text-white"
+            >
+              ×
+            </button>
+            <motion.img
+              src={velka}
+              alt={p.nazov}
+              width={800}
+              height={800}
+              decoding="async"
+              draggable={false}
+              className="aspect-square w-[min(92vw,78dvh,720px)] rounded-3xl object-cover shadow-[0_24px_60px_rgba(0,0,0,0.7)] ring-1 ring-zlata/40"
+              initial={{ scale: 0.55, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.6, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={0.6}
+              onDragEnd={(_, info) => Math.abs(info.offset.y) > 90 && setZvacsena(false)}
+            />
+            <p className="mt-4 text-center text-lg font-extrabold uppercase tracking-wide text-jedlo">{p.nazov}</p>
+            <p className="mt-1 text-xs text-neutral-400">Foto je ilustračné · zatvoríte ťuknutím</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

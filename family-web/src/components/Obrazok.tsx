@@ -11,6 +11,17 @@ const VLASTNE = Object.fromEntries(
   ]),
 )
 
+/** Veľké verzie vlastných fotiek (800 px) – načítajú sa až pri zväčšení v detaile jedla. */
+const VELKE = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/jedla-velke/*.webp', { eager: true, query: '?url', import: 'default' })).map(([cesta, url]) => [
+    cesta.split('/').pop()!.replace('.webp', ''),
+    url as string,
+  ]),
+)
+
+/** Adresa veľkej fotky jedla, ak ju máme. */
+export const velkaFotka = (id: string): string | undefined => VELKE[id]
+
 /** Fotky, ktoré máme z jedálneho lístka. Ostatné jedlá dostanú zástupný obrázok v štýle webu. */
 const FOTKY: Record<string, string> = { 'royal-bbq': burger, 'batatove-hranolky': batatove }
 
