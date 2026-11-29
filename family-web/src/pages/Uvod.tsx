@@ -117,7 +117,7 @@ export function Uvod() {
         </p>
         <Sipka className="absolute left-[88px] top-[372px] z-20 w-9" d="M4 14c14-8 30-6 46 6M40 10l10 10-13 3" />
         <p className="absolute right-1 top-[226px] z-20 w-[84px] rotate-3 text-center font-ruka text-[1.05rem] leading-[1.05] text-white">
-          Domáce briošková žemle
+          Domáce brioškové žemle
         </p>
         <Sipka className="absolute right-[58px] top-[276px] z-20 w-8" d="M52 6C44 22 30 30 10 30M22 22 9 30l11 8" />
       </section>
