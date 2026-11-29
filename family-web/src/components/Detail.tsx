@@ -284,17 +284,19 @@ export function Detail({ p, povodny, zdroj, onZavri }: { p: Polozka; povodny?: R
             </Sekcia>
           )}
 
-          <Sekcia nadpis="Poznámka">
-            <input
-              type="text"
-              maxLength={120}
-              value={n.poznamka ?? ''}
-              onChange={(e) => zmen({ poznamka: e.target.value })}
-              placeholder="napr. dobre prepiecť"
-              aria-label="Poznámka k jedlu"
-              className={poleTrieda}
-            />
-          </Sekcia>
+          {p.kat !== 'omacky' && (
+            <Sekcia nadpis="Poznámka">
+              <input
+                type="text"
+                maxLength={120}
+                value={n.poznamka ?? ''}
+                onChange={(e) => zmen({ poznamka: e.target.value })}
+                placeholder={p.kat === 'pizza' ? 'napr. dobre prepiecť' : ''}
+                aria-label="Poznámka k jedlu"
+                className={poleTrieda}
+              />
+            </Sekcia>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-3 border-t border-zlata/25 bg-[#181818] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:rounded-b-3xl">
