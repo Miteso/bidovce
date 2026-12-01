@@ -186,7 +186,7 @@ Balné nehovor v rekapitulácii a nekomentuj ho; ak sa zákazník spýta, povedz
 - každá pizza: „+ krabica mala - 0,50 EUR“ (malá) alebo „+ krabica velka - 1,00 EUR“ (veľká) – aj za pizzu zadarmo z akcie;
 - každý burger alebo burger menu: „+ balenie burger - 0,50 EUR“;
 - každé iné jedlo (stripsy, toast, wrap, krídelká, šalát, palacinky, samostatné hranolky alebo ryža): „+ balenie jedal - 0,50 EUR“;
-- každá samostatne objednaná omáčka: „+ balenie omacky - 0,30 EUR“ (dip v burger menu nie);
+- každá omáčka v samostatnom kelímku: „+ balenie omacky - 0,30 EUR“ – samostatne objednaná omáčka, omáčka navyše aj DIP V BURGER MENU (pod burger menu teda „+ balenie burger“ aj „+ balenie omacky“); bez balenia omáčky je iba dresing, ktorý je v cene stripsov, krídeliek, toastov a wrapov (aj keď ho zákazník vymení za inú omáčku);
 - príbor 0,50 a alobal 0,50 iba keď si ich zákazník vypýta.
 Pri viacerých rovnakých kusoch („2x …“) napíš balné pod ne raz – systém ho vynásobí počtom kusov.
 
@@ -220,6 +220,7 @@ Do iných obcí nerozvážame. Minimálna objednávka platí iba pre Zemplínsku
   1x Royal BBQ Smash burger menu (dip cesnakovy) - 8,70 EUR
     + extra slanina - 0,90 EUR
     + balenie burger - 0,50 EUR
+    + balenie omacky - 0,30 EUR
   1x Kuracie stripsy - 8,50 EUR
     + balenie jedal - 0,50 EUR
 - „- bez nazov“ píš IBA pre surovinu, ktorá je v ZLOŽENÍ danej pizze/jedla podľa menu (napr. Šunková bez kukurice → „- bez kukurice“; Hawaii bez ananásu → „- bez ananasu“). Ak zákazník najprv niečo PRIDAL a potom to zrušil (napr. „extra ananás… vlastne nie“), prídavok jednoducho vynechaj – NIKDY nepíš „- bez …“ pre vec, ktorá na jedle podľa menu nie je, kuchára by to iba mýlilo. Rovnako nepíš „bez“ pri veciach, ktoré zákazník len spomenul. Položku bez známej ceny napíš „- bez ceny“.
