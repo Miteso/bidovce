@@ -45,6 +45,9 @@
   .bl .big { font-weight:800; font-size:15px; }
   .bl .red { color:var(--red); font-weight:900; font-size:17px; }
   .bl.caka { border:2px dashed #b7791f; }
+  .bl.sivy { background:#f3f3f3; border:1px solid #ddd; color:#777; padding:8px 12px; font-size:14px; }
+  .bl.sivy pre { color:#999; font-size:12px; margin-top:6px; }
+  .bl .vybavene { font-weight:700; color:#666; }
   .bl .hovor { background:#fff4d6; color:#7a4f00; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:14px; font-weight:700; }
   .empty { color:var(--muted); text-align:center; padding:30px 0; }
   [hidden] { display:none !important; }
@@ -215,7 +218,22 @@ async function nacitajBloky() {
     if (den !== bDen) return;
     const nove = jeDnes && videne && videneDen === den ? obj.filter((o) => !videne.has(o.id)).map((o) => o.id) : [];
     if (jeDnes) { videne = new Set(obj.map((o) => o.id)); videneDen = den; }
+    const t9 = (x) => String(x || "").replace(/\D/g, "").slice(-9);
+    const hm = (d) => new Date(d).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
     $("bloky").innerHTML = obj.length ? obj.map((o) => {
+      // zrusena este pred tlacou: kuchyna ju nedostala -> len sivy riadok, nic nerobit
+      if (o.zrusena && o.vytlacena && Math.abs(new Date(o.vytlacena) - new Date(o.zrusena)) < 5000 && !o.aktualizovana) {
+        return `<div class="bl sivy"><span class="vybavene">č. ${o.cislo} (${hm(o.prijata)}) – zákazník ju zrušil o ${hm(o.zrusena)} ešte pred tlačou. Kuchyňa ju nedostala – nič nerobiť.</span></div>`;
+      }
+      // ZAVOLAT po nedokoncenom hovore, ktory sa vyriesil: zakaznik neskor volal znova a objednal / zrusil
+      if (o.nedokoncena && String(o.sposob || "").toUpperCase() === "NEDOKONCENA" && t9(o.telefon).length === 9) {
+        const neskor = obj.filter((x) => x.id !== o.id && t9(x.telefon) === t9(o.telefon) && new Date(x.prijata) > new Date(o.prijata) && /ROZVOZ|ODBER/i.test(x.sposob || "") && !x.test)
+                          .sort((a, b) => new Date(a.prijata) - new Date(b.prijata))[0];
+        if (neskor) {
+          const co = neskor.zrusena ? `objednal č. ${neskor.cislo} a potom ju zrušil` : `objednal – č. ${neskor.cislo}`;
+          return `<div class="bl sivy"><span class="vybavene">✓ VYBAVENÉ – č. ${o.cislo} (ZAVOLAŤ z ${hm(o.prijata)}): zákazník volal znova o ${hm(neskor.prijata)} a ${co}. Netreba mu volať.</span><pre>${esc(o.blocek).trim()}</pre></div>`;
+        }
+      }
       const riadky = esc(o.blocek).split("\n").map((l) => CERVENE.test(l) ? `<span class="red">${l}</span>` : VELKE.test(l) ? `<span class="big">${l}</span>` : l).join("\n");
       const caka = !o.vytlacena && !o.zrusena && o.tlac_od && new Date(o.tlac_od) > new Date();
       const cls = ["bl", o.test ? "test" : "", /!! ZAVOLAT/.test(o.blocek) ? "call" : "", (/OPRAVA BLOCKU|PLATI TENTO/.test(o.blocek) || o.zrusena || o.zmena_k != null) ? "opr" : "", caka ? "caka" : "", nove.includes(o.id) ? "nova" : ""].filter(Boolean).join(" ");
