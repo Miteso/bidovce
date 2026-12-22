@@ -1,8 +1,8 @@
 #!/bin/bash
-# Reproduktor M5Stack ATOM Echo cez BLUETOOTH (pipne pri kazdom novom blocku).
-# Reproduktoru staci napajanie (aj nabijaci kabel) - ma z vyroby program Bluetooth reproduktora.
+# Bluetooth reproduktor (C-tech SPK-08 alebo iny) - pipne pri kazdom novom blocku.
 # Spustenie na Raspberry:
 #   curl -fsSL https://raw.githubusercontent.com/Miteso/bidovce/main/pi/reprak-bt.sh | sudo bash
+# Ine meno reproduktora:  ... | sudo bash -s -- "CAST MENA"
 # Tlacovy program (pizza-tlac) sa NEMENI a pocas instalacie bezi dalej.
 [ "$(id -u)" = 0 ] || { echo "Spusti cez sudo"; exit 1; }
 B=https://raw.githubusercontent.com/Miteso/bidovce/main/pi
@@ -29,12 +29,14 @@ sleep 1
 bluetoothctl show | grep -q "Powered: yes" || koniec "Bluetooth sa nezapol (bluetoothctl show)"
 echo "Bluetooth zapnuty, zvuk: $SL"
 
-krok "3/5 Hladam reproduktor (20 sekund) - musi svietit NACERVENO"
-bluetoothctl --timeout 20 scan on >/dev/null 2>&1 || true
-MAC=$(bluetoothctl devices | grep -i "M5_SPEAKER" | awk '{print $2}' | head -1)
+krok "3/5 Hladam reproduktor (30 sekund) - musi byt zapnuty a NESMIE byt spojeny s telefonom"
+VZOR="${1:-SPK|C-TECH|CTECH|C_TECH|M5_SPEAKER}"
+bluetoothctl --timeout 30 scan bredr >/dev/null 2>&1 || bluetoothctl --timeout 30 scan on >/dev/null 2>&1 || true
+MAC=$(bluetoothctl devices | grep -iE "$VZOR" | awk '{print $2}' | head -1)
 if [ -z "$MAC" ]; then
-  echo "Reproduktor M5_SPEAKER som nenasiel. Zariadenia v okoli:"; bluetoothctl devices
-  koniec "reproduktor nevidim. Ma napajanie a svieti nacerveno? Nie je spojeny s telefonom? Odpoj ho, zapoj a spusti znova."
+  echo "Reproduktor ($VZOR) som nenasiel. Zariadenia s menom v okoli:"
+  bluetoothctl devices | grep -vE '^Device ([0-9A-F:]{17}) ([0-9A-F]{2}-){5}[0-9A-F]{2}$' || true
+  koniec "reproduktor nevidim. Je zapnuty? Nie je spojeny s telefonom (vypni na telefone Bluetooth)? Potom spusti znova."
 fi
 echo "Reproduktor: $MAC"
 
